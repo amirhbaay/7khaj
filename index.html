@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="چهار برگ ۱۱" />
+  <title>چهار برگ ۱۱ — پاسور هفت‌خاج</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="header-right-group">
+        <div class="brand-chip" title="چهار برگ ۱۱ (هفت‌خاج)">
+          <img src="logo.png" alt="لوگوی چهار برگ ۱۱" class="brand-logo" />
+          <span class="brand-title">هفت‌خاج</span>
+        </div>
+
+        <div class="score-pill-group" aria-label="امتیازات">
+          <div class="score-box us" title="امتیاز تیم شما">
+            <span class="score-label">شما</span>
+            <strong id="scoreTeamUs" class="score-num">۰</strong>
+          </div>
+          <span id="roundBadgeText" class="round-chip">دور ۱/۶</span>
+          <div class="score-box them" title="امتیاز تیم حریف">
+            <span class="score-label">حریف</span>
+            <strong id="scoreTeamThem" class="score-num">۰</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="mode-toggle" role="group" aria-label="تعداد بازیکن">
+          <button type="button" id="btnMode2P" class="mode-btn active">۲ نفره</button>
+          <button type="button" id="btnMode4P" class="mode-btn">۴ نفره</button>
+        </div>
+        <button type="button" id="btnPreviousHand" class="icon-btn" title="دست قبلی">
+          <span>⏮</span>
+          <span class="btn-text">دست قبلی</span>
+        </button>
+        <button type="button" id="btnInfoLZ" class="icon-btn" title="قوانین و پشتیبان LZ">❓</button>
+        <button type="button" id="btnThemeToggle" class="icon-btn" title="تغییر تم روشن / تیره">🌙</button>
+        <button type="button" id="btnAudioToggle" class="icon-btn" title="قطع/وصل صدا">🔊</button>
+        <button type="button" id="btnNewMatch" class="icon-btn" title="شروع بازی جدید">🔄</button>
+        <button type="button" id="btnInstallPWA" class="icon-btn install-btn hidden" title="نصب اپلیکیشن">
+          <span>📲</span>
+          <span class="btn-text">نصب</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Felt Game Table -->
+    <main class="game-table">
+      <!-- Top Player (Opponent in 2P / Partner in 4P) -->
+      <div id="seatTopContainer" class="seat-slot seat-top"></div>
+
+      <!-- Middle Row: Right Seat (4P), Center Board, Left Seat (4P) -->
+      <div class="table-middle">
+        <div id="seatRightContainer" class="seat-slot seat-side hidden"></div>
+
+        <section class="center-board" aria-label="کارت‌های زمین">
+          <!-- Fixed-height Turn & Spotlight Banner (prevents layout shift) -->
+          <div class="turn-banner-slot">
+            <div id="turnStatusPill" class="turn-status-pill my-turn">نوبت شماست — یک برگ بازی کنید</div>
+          </div>
+
+          <div class="board-stage">
+            <div id="deckCounterPill" class="deck-counter-pill" title="کارت‌های باقیمانده دسته">
+              <img src="card-back.png" alt="پشت کارت" class="deck-mini-img" />
+              <span id="deckCountText" class="deck-count-text">۴۰</span>
+            </div>
+
+            <div id="tableCardsContainer" class="board-cards"></div>
+          </div>
+
+          <div class="helper-slot">
+            <div id="selectionBar" class="selection-bar hidden">
+              <span id="selectionSumText" class="selection-sum">جمع: ۱۱</span>
+              <button type="button" id="btnClearSelection" class="clear-sel-btn">لغو انتخاب</button>
+            </div>
+
+            <div id="roundOverActionBar" class="round-over-bar hidden">
+              <button type="button" id="btnReopenRoundSummary" class="primary-action-btn compact-btn">مشاهده نتیجه و ادامه بازی</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="seatLeftContainer" class="seat-slot seat-side hidden"></div>
+      </div>
+
+      <!-- Live Strip showing recent moves by Opponent(s) -->
+      <div id="opponentsMovesBar" class="opponents-moves-bar" aria-live="polite"></div>
+
+      <!-- Bottom Human Player Hand -->
+      <section id="humanSeatZone" class="human-zone" aria-label="دست شما">
+        <div class="human-meta-bar">
+          <div id="humanRoleBadge" class="human-status"></div>
+          <div id="humanRoundStats" class="human-counters"></div>
+        </div>
+        <div id="humanHandContainer" class="hand-fan"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: Previous Hand ("دست قبلی") -->
+  <div id="modalPreviousHand" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">تاریخچه دست فعلی (دست قبلی)</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modalPreviousHand" aria-label="بستن">✕</button>
+      </div>
+      <div id="previousHandModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Multi-Subset Capture Selector -->
+  <div id="modalCaptureSelector" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">کدام برگ‌ها را با <span id="captureModalCardName"></span> برمی‌دارید؟</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modalCaptureSelector" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="captureOptionsContainer" class="capture-options-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Round / Match Scoreboard -->
+  <div id="modalRoundSummary" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="roundSummaryTitle" class="modal-title">نتیجه دست</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modalRoundSummary" aria-label="بستن">✕</button>
+      </div>
+      <div id="roundSummaryBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="btnNextRoundAction" class="primary-action-btn">دست بعدی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Rules & LZ Storage Backup -->
+  <div id="modalInfoLZ" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">قوانین و ذخیره‌سازی آفلاین (LZ)</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="modalInfoLZ" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-section">
+          <h3>قوانین سریع چهار برگ ۱۱</h3>
+          <ul class="rules-list">
+            <li><strong>جمع ۱۱:</strong> هر برگ عددی (آس=۱ تا ۱۰) برگ‌هایی از زمین را برمی‌دارد که جمعشان با آن ۱۱ شود.</li>
+            <li><strong>سرباز (J):</strong> تمام برگ‌های زمین به‌جز شاه و بی‌بی را جمع می‌کند (سور ندارد).</li>
+            <li><strong>شاه (K) و بی‌بی (Q):</strong> فقط هم‌نام خود را می‌زنند و اگر زمین خالی شود، سور (۵ امتیاز) دارد.</li>
+            <li><strong>امتیازات:</strong> ۷ خاج یا بیشتر (۷)، ۱۰ خشت (۳)، ۲ خاج (۲)، هر آس (۱)، هر سرباز (۱) و هر سور (۵) تا سقف ۶۲ امتیاز.</li>
+          </ul>
+        </div>
+        <div class="info-section">
+          <h3>وضعیت فشرده‌سازی LZ-String</h3>
+          <p id="lzStatsSummary" class="lz-stats-text"></p>
+          <div class="lz-backup-actions">
+            <button type="button" id="btnCopyLZBackup" class="secondary-action-btn">کپی کد پشتیبان بازی</button>
+          </div>
+          <div class="lz-restore-box">
+            <input type="text" id="lzBackupInput" class="lz-input" placeholder="کد پشتیبان LZ را اینجا وارد کنید..." />
+            <button type="button" id="btnRestoreLZBackup" class="secondary-action-btn">بازیابی</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lz.js"></script>
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
